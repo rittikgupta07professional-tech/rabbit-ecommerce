@@ -12,6 +12,8 @@ import Checkout from "./Components/Cart/Checkout";
 import OrderConfirmation from "./Pages/OrderConfirmation";
 import OrderDetails from "./Pages/OrderDetails";
 import MyOrder from "./Pages/MyOrder";
+import AdminLayout from "./Components/Admin/AdminLayout";
+import AdminHomePage from "./Pages/AdminHomePage";
 
 const App = () => {
   return (
@@ -31,7 +33,10 @@ const App = () => {
           <Route path="order/:id" element={<OrderDetails/>} />
           <Route path="my-orders" element={<MyOrder/>} />
         </Route>
-        <Route>{/* Admin Layout */}</Route>
+        <Route path="/admin" element={<AdminLayout />}>
+          {/* Admin Layout */}
+          <Route index element={<AdminHomePage />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );
