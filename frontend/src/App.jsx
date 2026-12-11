@@ -14,6 +14,7 @@ import OrderDetails from "./Pages/OrderDetails";
 import MyOrder from "./Pages/MyOrder";
 import AdminLayout from "./Components/Admin/AdminLayout";
 import AdminHomePage from "./Pages/AdminHomePage";
+import UserManagement from "./Components/Admin/UserManagement";
 
 const App = () => {
   return (
@@ -36,6 +37,7 @@ const App = () => {
         <Route path="/admin" element={<AdminLayout />}>
           {/* Admin Layout */}
           <Route index element={<AdminHomePage />} />
+          <Route path="users" element={<UserManagement />} />
         </Route>
       </Routes>
     </BrowserRouter>
