@@ -37,8 +37,8 @@ userSchema.pre("save", async function () {
 
 //Match User entered password to Hashed password
 
-userSchema.method.matchPassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
+userSchema.methods.matchPassword = async function (enteredPassword) {
+  return await brcypt.compare(enteredPassword, this.password);
 };
 
 module.exports = mongoose.model("User", userSchema);
