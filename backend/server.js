@@ -3,6 +3,8 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const userRoutes = require("./routes/userRoutes");
+const productRoutes = require("./routes/productRoutes");
+
 
 
 
@@ -21,6 +23,7 @@ connectDB();
 
 //API Routes
 app.use("/api/users", userRoutes);
+app.use("/api/products", productRoutes);
 
 
 

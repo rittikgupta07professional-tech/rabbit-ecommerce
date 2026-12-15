@@ -2,6 +2,7 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/userSchema.js");
 
+//Check and Verify token
 const protect = async (req, res, next) => {
     if (
         req.headers.authorization &&
@@ -53,4 +54,15 @@ const protect = async (req, res, next) => {
     }
 };
 
-module.exports = { protect };
+//Check if the user is admin or not
+const admin = async (req, res, next) => {
+    if(req.user && req.user.role === "admin"){
+        next();
+    }else{
+        res.status(403).json({message: "Not authorized as an admin"});
+    }
+}
+
+
+
+module.exports = { protect, admin };
