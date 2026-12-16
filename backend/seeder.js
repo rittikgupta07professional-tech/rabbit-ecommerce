@@ -8,6 +8,7 @@ dns.setServers([
 const dotenv = require("dotenv");
 const Product = require("./models/productSchema");
 const User = require("./models/userSchema");
+const Cart = require("./models/cartSchema");
 const products = require("./data/products");
 
 
@@ -24,6 +25,7 @@ const seedData = async () => {
         //Clear existing data
         await Product.deleteMany();
         await User.deleteMany();
+        await Cart.deleteMany();
 
         //Create a default admin User
         const createdUser = await User.create({
