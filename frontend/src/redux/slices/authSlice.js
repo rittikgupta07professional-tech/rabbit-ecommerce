@@ -32,7 +32,7 @@ export const loginUser = createAsyncThunk("auth/loginUser", async (userData, {re
 });
 
 //Async Thunk for User Registeration
-export const registerUser = createAsyncThunk("auth/loginUser", async (userData, {rejectWithValue}) => {
+export const registerUser = createAsyncThunk("auth/registerUser", async (userData, {rejectWithValue}) => {
     try {
         const response = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/register`, userData);
         localStorage.setItem("userInfo", JSON.stringify(response.data.user));
