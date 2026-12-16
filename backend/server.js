@@ -9,6 +9,9 @@ const checkoutRoutes = require("./routes/checkoutRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const uploadRoutes = require("./routes/uploadRoutes");
 const subscriberRoutes = require("./routes/subscriberRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const productAdmin = require("./routes/productAdmin");
+const adminOrderRoutes = require("./routes/adminOrderRoutes");
 
 
 
@@ -35,6 +38,11 @@ app.use("/api/checkout", checkoutRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/upload", uploadRoutes);
 app.use("/api", subscriberRoutes);
+
+//Admin
+app.use("/api/admin/users", adminRoutes);
+app.use("/api/admin/products", productAdmin);
+app.use("/api/admin/orders", adminOrderRoutes);
 
 
 
