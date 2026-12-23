@@ -65,7 +65,7 @@ const CartContent = ({ cart, userId, guestId }) => {
           </div>
           <div className="">
             <p>$ {product.price.toLocaleString()}</p>
-            <button classname='' onClick={() => handleRemoveFromCart(product.productId, product.size, product.color)}>
+            <button className='' onClick={() => handleRemoveFromCart(product.productId, product.size, product.color)}>
               <RiDeleteBin3Line className="h-6 w-6 mt-2 text-red-600" />
             </button>
           </div>
