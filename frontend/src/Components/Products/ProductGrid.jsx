@@ -14,7 +14,9 @@ const ProductGrid = ({ products, loading, error }) => {
             <p className='text-center'>Error: {error}</p>
         )
     }
-
+    if(products.length === 0){
+        return <p>No Product Found</p>
+    }
 
 
   return (
