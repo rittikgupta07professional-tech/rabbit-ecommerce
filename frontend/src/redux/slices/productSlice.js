@@ -1,189 +1,342 @@
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_BACKEND_URL;
+
+// Get clean JWT token from localStorage
+const getToken = () => {
+  let token = localStorage.getItem("userToken");
+
+  if (!token) return null;
+
+  // Handle tokens previously saved using JSON.stringify()
+  try {
+    const parsed = JSON.parse(token);
+
+    if (typeof parsed === "string") {
+      token = parsed;
+    }
+  } catch {
+    // Token was already stored as a normal string
+  }
+
+  return token.trim().replace(/^"|"$/g, "");
+};
+
+// Authorization headers
+const getAuthConfig = () => {
+  const token = getToken();
+
+  if (!token) {
+    throw new Error("Please login to continue.");
+  }
+
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+// Common error handler
+const getErrorMessage = (error) => {
+  return (
+    error.response?.data?.message ||
+    error.response?.data?.error ||
+    error.message ||
+    "Something went wrong"
+  );
+};
+
+// Normalize product response
+const getProduct = (data) => {
+  return data?.product || data;
+};
+
+
+// ======================================
+// FETCH PRODUCTS WITH FILTERS
+// ======================================
+
 export const fetchProductsByFilters = createAsyncThunk(
   "products/fetchByFilters",
-  async ({
-    collection,
-    size,
-    color,
-    gender,
-    minPrice,
-    maxPrice,
-    sortBy,
-    search,
-    category,
-    material,
-    brand,
-    limit,
-  }) => {
-    const query = new URLSearchParams();
-    if (collection) query.append("collection", collection);
-    if (size) query.append("size", size);
-    if (color) query.append("color", color);
-    if (gender) query.append("gender", gender);
-    if (minPrice) query.append("minPrice", minPrice);
-    if (maxPrice) query.append("maxPrice", maxPrice);
-    if (sortBy) query.append("sortBy", sortBy);
-    if (search) query.append("search", search);
-    if (category) query.append("category", category);
-    if (material) query.append("material", material);
-    if (brand) query.append("brand", brand);
-    if (limit) query.append("limit", limit);
 
-    const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products?${query.toString()}`,
-    );
-    return response.data;
-  },
+  async (filters = {}, { rejectWithValue }) => {
+    try {
+      const query = new URLSearchParams();
+
+      Object.entries(filters).forEach(([key, value]) => {
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== ""
+        ) {
+          query.append(key, value);
+        }
+      });
+
+      const response = await axios.get(
+        `${API_URL}/api/products?${query.toString()}`
+      );
+
+      return response.data.products || response.data;
+
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
 );
 
-//Async to fetch data of a single product using it's ID
+
+// ======================================
+// FETCH SINGLE PRODUCT
+// ======================================
+
 export const fetchProductDetails = createAsyncThunk(
   "products/fetchProductDetails",
-  async (id) => {
-    const response = await axios.get(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`,
-    );
-    return response.data;
-  },
+
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/products/${id}`
+      );
+
+      return getProduct(response.data);
+
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
 );
 
-//Async to update single product
+
+// ======================================
+// UPDATE PRODUCT
+// ======================================
 
 export const updateProduct = createAsyncThunk(
-  "product/updateProduct",
-  async ({ id, productData }) => {
-    const response = await axios.put(
-      `${import.meta.env.VITE_BACKEND_URL}/api/products/${id}`,
-      productData,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("userToken")}`,
-        },
-      },
-    );
-    return response.data;
-  },
+  "products/updateProduct",
+
+  async ({ id, productData }, { rejectWithValue }) => {
+    try {
+      if (!id) {
+        return rejectWithValue("Product ID is missing.");
+      }
+
+      const config = getAuthConfig();
+
+      const response = await axios.put(
+        `${API_URL}/api/products/${id}`,
+        productData,
+        config
+      );
+
+      return getProduct(response.data);
+
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
 );
 
 
-//Async thunk to fetch similar product
-export const fetchSimilarProducts = createAsyncThunk("products/fetchSimilarProducts", async ({id}) => {
-    const response = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/products/similar/${id}`);
-    return response.data;
-})
+// ======================================
+// FETCH SIMILAR PRODUCTS
+// ======================================
 
+export const fetchSimilarProducts = createAsyncThunk(
+  "products/fetchSimilarProducts",
+
+  async ({ id }, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/products/similar/${id}`
+      );
+
+      return response.data.products || response.data;
+
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error));
+    }
+  }
+);
+
+
+// ======================================
+// INITIAL STATE
+// ======================================
+
+const initialState = {
+  products: [],
+  selectedProduct: null,
+  similarProducts: [],
+
+  loading: false,
+  updating: false,
+
+  error: null,
+
+  filters: {
+    category: "",
+    size: "",
+    color: "",
+    gender: "",
+    brand: "",
+    minPrice: "",
+    maxPrice: "",
+    sortBy: "",
+    search: "",
+    material: "",
+    collection: "",
+  },
+};
+
+
+// ======================================
+// PRODUCT SLICE
+// ======================================
 
 const productsSlice = createSlice({
-    name: "products",
-    initialState:{
-        products: [],
-        selectedProduct: null, //Store the details of the single Product
-        similarProducts: [],
-        loading: false,
-        error: null,
-        filters:{
-            category: "",
-            size: "",
-            color: "",
-            gender: "",
-            brand: "",
-            minPrice: "",
-            maxPrice: "",
-            sortBy: "",
-            search: "",
-            material: "",
-            collection: "",
-        },
+  name: "products",
+
+  initialState,
+
+  reducers: {
+
+    setFilters: (state, action) => {
+      state.filters = {
+        ...state.filters,
+        ...action.payload,
+      };
     },
-   reducers: {
-    setFilters: (state, actions) => {
-        state.filters = {...state.filters, ...actions.payload};
-    },
+
     clearFilters: (state) => {
-        state.filters = {
-            category: "",
-            size: "",
-            color: "",
-            gender: "",
-            brand: "",
-            minPrice: "",
-            maxPrice: "",
-            sortBy: "",
-            search: "",
-            material: "",
-            collection: "",
-        }
-    } 
-   },
-   extraReducers: (builder) => {
+      Object.keys(state.filters).forEach((key) => {
+        state.filters[key] = "";
+      });
+    },
+
+    clearSelectedProduct: (state) => {
+      state.selectedProduct = null;
+    },
+
+    clearProductError: (state) => {
+      state.error = null;
+    },
+
+  },
+
+  extraReducers: (builder) => {
+
     builder
-    //handle fetching products with filter
-    .addCase(fetchProductsByFilters.pending, (state) => {
+
+      // =================================
+      // FETCH PRODUCTS
+      // =================================
+
+      .addCase(fetchProductsByFilters.pending, (state) => {
         state.loading = true;
         state.error = null;
-    })
-    .addCase(fetchProductsByFilters.fulfilled, (state, action) => {
+      })
+
+      .addCase(fetchProductsByFilters.fulfilled, (state, action) => {
         state.loading = false;
-        state.products = Array.isArray(action.payload) ? action.payload : [];
-    })
-    .addCase(fetchProductsByFilters.rejected, (state, action) => {
+
+        state.products = Array.isArray(action.payload)
+          ? action.payload
+          : [];
+      })
+
+      .addCase(fetchProductsByFilters.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
-    })
-    //Handle fetching single product details
-    .addCase(fetchProductDetails.pending, (state) => {
+        state.error = action.payload || action.error.message;
+      })
+
+
+      // =================================
+      // FETCH SINGLE PRODUCT
+      // =================================
+
+      .addCase(fetchProductDetails.pending, (state) => {
         state.loading = true;
         state.error = null;
-    })
-    .addCase(fetchProductDetails.fulfilled, (state, action) => {
+        state.selectedProduct = null;
+      })
+
+      .addCase(fetchProductDetails.fulfilled, (state, action) => {
         state.loading = false;
         state.selectedProduct = action.payload;
-    })
-    .addCase(fetchProductDetails.rejected, (state, action) => {
+      })
+
+      .addCase(fetchProductDetails.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
-    })
-    //Handle updating product
-    .addCase(updateProduct.pending, (state) => {
-        state.loading = true;
+        state.error = action.payload || action.error.message;
+      })
+
+
+      // =================================
+      // UPDATE PRODUCT
+      // =================================
+
+      .addCase(updateProduct.pending, (state) => {
+        state.updating = true;
         state.error = null;
-    })
-    .addCase(updateProduct.fulfilled, (state, action) => {
-        state.loading = false;
+      })
+
+      .addCase(updateProduct.fulfilled, (state, action) => {
+        state.updating = false;
+
         const updatedProduct = action.payload;
-        const index = state.products.findIndex((product) => {
-            product._id === updateProduct._id;
-        });
+
+        if (!updatedProduct?._id) return;
+
+        // Update products array
+        const index = state.products.findIndex(
+          (product) => product._id === updatedProduct._id
+        );
+
         if (index !== -1) {
-            state.products[index] = updateProduct;
+          state.products[index] = updatedProduct;
         }
-    })
-    .addCase(updateProduct.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-    })
-    //Handle fetch similar product
-     .addCase(fetchSimilarProducts.pending, (state) => {
-        state.loading = true;
+
+        // Update selected product
+        state.selectedProduct = updatedProduct;
+      })
+
+      .addCase(updateProduct.rejected, (state, action) => {
+        state.updating = false;
+
+        state.error = action.payload || action.error.message;
+      })
+
+
+      // =================================
+      // FETCH SIMILAR PRODUCTS
+      // =================================
+
+      .addCase(fetchSimilarProducts.pending, (state) => {
         state.error = null;
-    })
-    .addCase(fetchSimilarProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.similarProducts = action.payload;
-    })
-    .addCase(fetchSimilarProducts.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-    })
-   }
+      })
+
+      .addCase(fetchSimilarProducts.fulfilled, (state, action) => {
+        state.similarProducts = Array.isArray(action.payload)
+          ? action.payload
+          : [];
+      })
+
+      .addCase(fetchSimilarProducts.rejected, (state, action) => {
+        state.error = action.payload || action.error.message;
+      });
+
+  },
 });
 
+export const {
+  setFilters,
+  clearFilters,
+  clearSelectedProduct,
+  clearProductError,
+} = productsSlice.actions;
 
-
-
-export const {setFilters, clearFilters} = productsSlice.actions;
 export default productsSlice.reducer;
-
-

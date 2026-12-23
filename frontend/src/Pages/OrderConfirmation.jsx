@@ -17,7 +17,7 @@ const OrderConfirmation = () => {
       dispatch(clearCart());
       localStorage.removeItem("cart");
     }else{
-      navigate("/my-order");
+      navigate("/my-orders");
     }
   }, [checkout, dispatch, navigate]);
 
