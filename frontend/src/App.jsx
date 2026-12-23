@@ -20,6 +20,7 @@ import EditProductPage from "./Components/Admin/EditProductPage";
 import OrderManagement from "./Components/Admin/OrderManagement";
 import {Provider} from "react-redux";
 import store from "./redux/store";
+import ProtectedRoute from "./Components/Common/ProtectedRoute";
 
 const App = () => {
   return (
@@ -40,7 +41,7 @@ const App = () => {
           <Route path="order/:id" element={<OrderDetails/>} />
           <Route path="my-orders" element={<MyOrder/>} />
         </Route>
-        <Route path="/admin" element={<AdminLayout />}>
+        <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
           {/* Admin Layout */}
           <Route index element={<AdminHomePage />} />
           <Route path="users" element={<UserManagement />} />

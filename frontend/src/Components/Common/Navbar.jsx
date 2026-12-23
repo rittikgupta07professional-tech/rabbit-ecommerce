@@ -14,10 +14,11 @@ const Navbar = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [navDrawerOpen, setNavDrawerOpen] = useState(false);
   const { cart } = useSelector((state) => state.cart);
+  const { user } = useSelector((state) => state.auth);
   const cartCount =
-  cart?.products?.reduce((total, product) => {
-    return total + product.quantity;
-  }, 0) || 0;
+    cart?.products?.reduce((total, product) => {
+      return total + product.quantity;
+    }, 0) || 0;
 
   const toggleNavDrawer = () => {
     setNavDrawerOpen(!navDrawerOpen);
@@ -65,12 +66,15 @@ const Navbar = () => {
         </div>
         {/* Right - Icon Section */}
         <div className="flex item-center space-x-4">
-          <Link
-            to="/admin"
-            className="flex items-center justify-center bg-black px-2 rounded text-sm text-white"
-          >
-            Admin
-          </Link>
+          {user && user.role === "admin" && (
+            <Link
+              to="/admin"
+              className="flex items-center justify-center bg-black px-2 rounded text-sm text-white"
+            >
+              Admin
+            </Link>
+          )}
+
           <Link to="/profile" className="hover:text-black">
             <HiOutlineUser className="h-6 w-6 text-gray-700" />
           </Link>
