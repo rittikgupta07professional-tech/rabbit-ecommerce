@@ -3,15 +3,23 @@ import axios from "axios";
 
 //Helper function to load cart to localStorage 
 const loadCartFromStorage = () => {
-    const storedCart = localStorage.getItem("cart");
-    return storedCart ? JSON.parse(storedCart) : {product: []};
-}
+    try {
+        const storedCart = localStorage.getItem("cart");
+
+        return storedCart
+            ? JSON.parse(storedCart)
+            : { products: [] };
+    } catch (error) {
+        console.error("Failed to load cart:", error);
+        return { products: [] };
+    }
+};
 
 
 //Helper function to save cart to local storage
 
 const saveCartToStorage = (cart) => {
-    localStorage.setItem("acrt", JSON.stringify(cart));
+    localStorage.setItem("cart", JSON.stringify(cart));
 };
 
 //Fetch cart for a user or guest
@@ -69,18 +77,34 @@ export const updateCartItemQuantity = createAsyncThunk(
 
 
 //Remove an Item form the cart
-export const removeFromCart = createAsyncThunk("cart/removeFromCart", async ({product, guestId, userId, size, color}, {rejectWithValue}) => {
+export const removeFromCart = createAsyncThunk(
+  "cart/removeFromCart",
+  async (
+    { productId, guestId, userId, size, color },
+    { rejectWithValue }
+  ) => {
     try {
-        const response = await axios({
-            method: "DELETE",
-            url: `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
-            data: {productId, guestId, userId, size, color},
-        });
-        return response.data;
+      const response = await axios.delete(
+        `${import.meta.env.VITE_BACKEND_URL}/api/cart`,
+        {
+          data: {
+            productId,
+            guestId,
+            userId,
+            size,
+            color,
+          },
+        }
+      );
+
+      return response.data;
     } catch (error) {
-        return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data || error.message
+      );
     }
-});
+  }
+);
 
 //Merge guest cart into user cart
 export const mergeCart = createAsyncThunk("cart/mergeCart", async({guestId, user},{rejectWithValue}) =>{
