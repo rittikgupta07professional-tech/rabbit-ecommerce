@@ -1,16 +1,22 @@
 import React, { useState } from "react";
 import { HiMagnifyingGlass, HiMiniXMark } from "react-icons/hi2";
-
+import {fetchProductsByFilters, setFilters} from '../../redux/slices/productSlice'
+import {useNavigate} from 'react-router-dom'
+import {useDispatch} from 'react-redux'
 const SearchBar = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleSearchToggle = () => {
     setIsOpen(!isOpen);
   };
   const handleSearch = (e) => {
     e.preventDefault();
-
+    dispatch(setFilters({search: searchTerm}));
+    dispatch(fetchProductsByFilters);
+    navigate(`collections/all?search=${searchTerm}`)
     setIsOpen(false);
   }
 
